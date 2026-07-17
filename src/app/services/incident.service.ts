@@ -18,7 +18,7 @@ export interface Incident {
   details: string;
   location: string;
   coordinates: string;
-  imageUrl?: string;
+  imageUrls?: string[];
   status: 'Pending' | 'In Progress' | 'Resolved';
   createdAt: string;
   updatedAt: string;
@@ -41,7 +41,19 @@ export class IncidentService {
   private loadIncidents() {
     const saved = localStorage.getItem(this.INCIDENTS_KEY);
     if (saved) {
-      this.incidentsSignal.set(JSON.parse(saved));
+      const list = JSON.parse(saved);
+      const migrated = list.map((incident: any) => {
+        // Convert old single imageUrl into imageUrls array for backward compatibility
+        if (incident.imageUrl && !incident.imageUrls) {
+          const { imageUrl, ...rest } = incident;
+          return {
+            ...rest,
+            imageUrls: [imageUrl]
+          };
+        }
+        return incident;
+      });
+      this.incidentsSignal.set(migrated);
     } else {
       // Pre-seed some default incidents for rich visualization
       const now = new Date();

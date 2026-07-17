@@ -114,12 +114,14 @@
           <h4>รายละเอียดเหตุการณ์</h4>
           <p class="event-desc">{{ incident.details }}</p>
           
-          <div class="image-box" *ngIf="incident.imageUrl">
-            <h4>รูปถ่ายแนบ</h4>
-            <div class="img-container">
-              <a [href]="incident.imageUrl" target="_blank">
-                <img [src]="incident.imageUrl" alt="Incident Attachment" class="event-img" />
-              </a>
+          <div class="image-box" *ngIf="incident.imageUrls && incident.imageUrls.length > 0">
+            <h4>รูปถ่ายแนบ ({{ incident.imageUrls.length }} ภาพ)</h4>
+            <div class="incident-images-grid">
+              <div class="incident-image-wrapper" *ngFor="let img of incident.imageUrls">
+                <a [href]="img" target="_blank">
+                  <img [src]="img" alt="Incident Attachment" class="incident-img-thumbnail" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

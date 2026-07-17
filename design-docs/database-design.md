@@ -25,7 +25,7 @@ erDiagram
         string details
         string location
         string coordinates
-        string imageUrl
+        string[] imageUrls
         string status
         string createdAt
         string updatedAt
@@ -69,7 +69,7 @@ erDiagram
 | details | string | not null | คำอธิบายรายละเอียดเหตุการณ์ |
 | location | string | not null | ข้อความบอกสถานที่/จุดสังเกต (รวมถึงค่าแปลงจากพิกัดแผนที่) |
 | coordinates | string | not null | พิกัดจริงละติจูด/ลองจิจูด (เช่น `13.7469, 100.5349`) |
-| imageUrl | string | optional | รูปถ่ายเหตุการณ์ในรูปแบบ Base64 |
+| imageUrls | string[] | optional | รูปถ่ายเหตุการณ์ในรูปแบบ Base64 (สูงสุด 5 รูป) |
 | status | string | not null | สถานะความช่วยเหลือ: `'Pending' \| 'In Progress' \| 'Resolved'` |
 | createdAt | string | not null | วันที่และเวลาสร้างรายงาน (ISO string) |
 | updatedAt | string | not null | วันที่และเวลาอัปเดตสถานะล่าสุด (ISO string) |

@@ -229,18 +229,26 @@ textarea.form-control {
   background: rgba(99, 102, 241, 0.05);
 }
 
-.preview-container {
+.previews-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.preview-item-wrapper {
   position: relative;
-  align-self: flex-start;
+  width: 100px;
+  height: 100px;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--glass-border);
-  max-width: 250px;
+  background: rgba(15, 23, 42, 0.4);
 }
 
 .image-preview {
   width: 100%;
-  max-height: 150px;
+  height: 100%;
   display: block;
   object-fit: cover;
 }

@@ -19,7 +19,7 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
   details = '';
   location = '';
   coordinates = '';
-  imagePreview: string | null = null;
+  imagePreviews: string[] = [];
   errorMessage = signal<string | null>(null);
   isDetectingLocation = signal<boolean>(false);
 
@@ -50,11 +50,9 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
   }
 
   private initMap() {
-    // Default coordinates: Bangkok city center (Siam Paragon area)
     const defaultLat = 13.7469;
     const defaultLng = 100.5349;
 
-    // Initialize Leaflet Map
     this.map = L.map('map-container').setView([defaultLat, defaultLng], 15);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -62,26 +60,22 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
       attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
 
-    // Add draggable marker
     this.marker = L.marker([defaultLat, defaultLng], {
       draggable: true,
     }).addTo(this.map);
 
     this.coordinates = `${defaultLat.toFixed(6)}, ${defaultLng.toFixed(6)}`;
 
-    // Map click handler
     this.map.on('click', (e: any) => {
       const { lat, lng } = e.latlng;
       this.updateMarker(lat, lng);
     });
 
-    // Marker drag end handler
     this.marker.on('dragend', () => {
       const position = this.marker.getLatLng();
       this.updateMarker(position.lat, position.lng);
     });
 
-    // Attempt to locate user
     this.detectCurrentLocation();
   }
 
@@ -119,7 +113,6 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
       this.marker.setLatLng([lat, lng]);
     }
 
-    // Call reverse geocoding API to auto-fill location address
     fetch(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=th`,
       {
@@ -152,19 +145,33 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
   onFileChange(event: Event) {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
-      const file = target.files[0];
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.imagePreview = reader.result as string;
-      };
-      reader.readAsDataURL(file);
+      const files = Array.from(target.files);
+      const limit = 5;
+      
+      // Limit to 5 images to prevent local storage overflow
+      const remainingSlots = limit - this.imagePreviews.length;
+      if (remainingSlots <= 0) {
+        this.errorMessage.set('สามารถอัปโหลดรูปภาพได้สูงสุด 5 ภาพเท่านั้น');
+        return;
+      }
+
+      const filesToRead = files.slice(0, remainingSlots);
+
+      filesToRead.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          this.imagePreviews.push(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      });
     }
   }
 
-  removeImage() {
-    this.imagePreview = null;
+  removeImage(index: number) {
+    this.imagePreviews.splice(index, 1);
     const fileInput = document.getElementById('file-upload') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
+    this.errorMessage.set(null);
   }
 
   onSubmit() {
@@ -189,7 +196,7 @@ export class ReportFormComponent implements AfterViewInit, OnDestroy {
       details: this.details,
       location: this.location,
       coordinates: this.coordinates || '13.7469, 100.5349 (พิกัดเริ่มต้น)',
-      imageUrl: this.imagePreview || undefined,
+      imageUrls: this.imagePreviews,
     });
 
     this.router.navigate(['/reporter']);

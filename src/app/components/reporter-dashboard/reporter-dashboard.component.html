@@ -125,10 +125,14 @@
           <p class="label">รายละเอียดเพิ่มเติม</p>
           <p class="value desc-box">{{ incident.details }}</p>
         </div>
-        <div class="full-width" *ngIf="incident.imageUrl">
-          <p class="label">ภาพถ่ายแนบ</p>
-          <div class="image-preview-container">
-            <img [src]="incident.imageUrl" alt="Incident Photo" class="incident-img" />
+        <div class="full-width" *ngIf="incident.imageUrls && incident.imageUrls.length > 0">
+          <p class="label">ภาพถ่ายแนบ ({{ incident.imageUrls.length }} ภาพ)</p>
+          <div class="incident-images-grid">
+            <div class="incident-image-wrapper" *ngFor="let img of incident.imageUrls">
+              <a [href]="img" target="_blank">
+                <img [src]="img" alt="Incident Photo" class="incident-img-thumbnail" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -33,7 +33,7 @@ classDiagram
         +string details
         +string location
         +string coordinates
-        +string imageUrl
+        +string[] imageUrls
         +string status
         +string createdAt
         +string updatedAt
@@ -81,7 +81,7 @@ classDiagram
         +details string
         +location string
         +coordinates string
-        +imagePreview string
+        +string[] imagePreviews
         +onSubmit() void
         +detectCurrentLocation() void
     }

@@ -84,11 +84,12 @@
 
         <!-- File Upload / Base64 converter -->
         <div class="form-group full-width">
-          <label class="form-label">แนบรูปภาพถ่ายสถานที่เกิดเหตุ (ถ้ามี)</label>
+          <label class="form-label">แนบรูปภาพถ่ายสถานที่เกิดเหตุ (อัปโหลดได้สูงสุด 5 ภาพ)</label>
           <div class="file-uploader">
             <input 
               type="file" 
               accept="image/*" 
+              multiple
               (change)="onFileChange($event)" 
               class="file-input" 
               id="file-upload"
@@ -99,12 +100,14 @@
                 <circle cx="8.5" cy="8.5" r="1.5"/>
                 <polyline points="21 15 16 10 5 21"/>
               </svg>
-              <span>เลือกไฟล์รูปภาพเพื่ออัปโหลด</span>
+              <span>เลือกไฟล์รูปภาพเพื่ออัปโหลด (สามารถเลือกพร้อมกันได้หลายภาพ)</span>
             </label>
             
-            <div class="preview-container" *ngIf="imagePreview">
-              <img [src]="imagePreview" alt="Preview Image" class="image-preview" />
-              <button type="button" class="remove-img-btn" (click)="removeImage()">&times;</button>
+            <div class="previews-grid" *ngIf="imagePreviews.length > 0">
+              <div class="preview-item-wrapper" *ngFor="let preview of imagePreviews; let i = index">
+                <img [src]="preview" alt="Preview Image" class="image-preview" />
+                <button type="button" class="remove-img-btn" (click)="removeImage(i)">&times;</button>
+              </div>
             </div>
           </div>
         </div>
