@@ -52,6 +52,7 @@ classDiagram
         +logout() void
         +getUsers() User[]
         +updateUserRole(userId, role) void
+        +deleteUser(userId) bool
     }
 
     class IncidentService {
@@ -88,14 +89,24 @@ classDiagram
     class ReporterDashboardComponent {
         +IncidentService incidentService
         +AuthService authService
+        +selectedIncident Signal
+        -reporterMap any
+        -reporterMarker any
+        +selectIncident(incident) void
+        +closeModal() void
+        -initReporterMap(incident) void
     }
 
     class OfficerDashboardComponent {
         +IncidentService incidentService
         +AuthService authService
         +selectedIncident Signal
+        +quickNotes array
+        -officerMap any
+        -officerMarker any
         +selectIncident(incident) void
         +selectQuickNote(text) void
+        -initOfficerMap(incident) void
         +onUpdateStatus(incident) void
     }
 
@@ -106,6 +117,7 @@ classDiagram
         +statusChartOptions Signal
         +onRoleChange(userId, role) void
         +onDeleteIncident(id) void
+        +onDeleteUser(userId) void
     }
 
     class NavbarComponent {

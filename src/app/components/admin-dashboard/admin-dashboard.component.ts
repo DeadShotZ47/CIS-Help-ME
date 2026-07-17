@@ -119,4 +119,13 @@ export class AdminDashboardComponent {
       this.incidentService.deleteIncident(incidentId);
     }
   }
+
+  onDeleteUser(userId: string) {
+    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบชื่อผู้ใช้งานนี้อย่างถาวร?')) {
+      const success = this.authService.deleteUser(userId);
+      if (!success) {
+        alert('ไม่สามารถลบบัญชีแอดมินหลักหรือบัญชีที่กำลังใช้งานอยู่ได้');
+      }
+    }
+  }
 }

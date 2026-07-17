@@ -22,6 +22,7 @@ flowchart LR
         UC_GPS("([ปักหมุดพิกัดแผนที่จริง & Geolocation])")
         UC_Photo("([แนบรูปถ่ายสถานที่เกิดเหตุ])")
         UC_Timeline("([ติดตามไทม์ไลน์สถานะการช่วยเหลือ])")
+        UC_MapRep("([ดูแผนที่ปักหมุดพิกัดคดีของตนเอง])")
     end
 
     subgraph OfficerUC [ส่วนเจ้าหน้าที่กู้ภัย]
@@ -35,6 +36,7 @@ flowchart LR
         UC_Charts("([ดูชาร์ตวิเคราะห์สถิติสรุปเหตุฉุกเฉิน])")
         UC_Roles("([จัดการปรับเปลี่ยนสิทธิ์ผู้ใช้งาน])")
         UC_Delete("([ลบข้อมูลรายงานแจ้งเหตุฉุกเฉิน])")
+        UC_DeleteUser("([ลบข้อมูลบัญชีผู้ใช้งานในระบบ])")
     end
 
     %% Actor Connections to Use Cases
@@ -46,6 +48,7 @@ flowchart LR
     %% Relations inside reporter actions
     UC_Report -.->|includes| UC_GPS
     UC_Report -.->|optional| UC_Photo
+    UC_Timeline -.->|includes| UC_MapRep
 
     Officer --> UC_Auth
     Officer --> UC_List
@@ -59,6 +62,7 @@ flowchart LR
     Admin --> UC_Charts
     Admin --> UC_Roles
     Admin --> UC_Delete
+    Admin --> UC_DeleteUser
     
     %% Styling
     classDef actorStyle fill:#1e293b,stroke:#475569,stroke-width:2px,color:#fff,font-weight:bold;
@@ -69,7 +73,7 @@ flowchart LR
 
     class Reporter,Officer,Admin actorStyle;
     class UC_Auth,UC_Reg commonStyle;
-    class UC_Report,UC_GPS,UC_Photo,UC_Timeline repStyle;
+    class UC_Report,UC_GPS,UC_Photo,UC_Timeline,UC_MapRep repStyle;
     class UC_List,UC_Nav,UC_QuickNote,UC_Status offStyle;
-    class UC_Charts,UC_Roles,UC_Delete admStyle;
+    class UC_Charts,UC_Roles,UC_Delete,UC_DeleteUser admStyle;
 ```

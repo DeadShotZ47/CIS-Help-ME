@@ -139,4 +139,17 @@ export class AuthService {
       localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(updatedCurrent));
     }
   }
+
+  deleteUser(userId: string): boolean {
+    const currentUser = this.currentUser();
+    // Do not allow deleting pre-seeded admin user (id: '3') or current logged-in user
+    if (userId === '3' || (currentUser && currentUser.id === userId)) {
+      return false;
+    }
+
+    const updated = this.usersSignal().filter((u) => u.id !== userId);
+    this.usersSignal.set(updated);
+    this.saveUsers(updated);
+    return true;
+  }
 }
