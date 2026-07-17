@@ -1,0 +1,161 @@
+<div class="container fade-in">
+  <!-- Welcome Header -->
+  <div class="welcome-banner glass-card">
+    <div class="welcome-text">
+      <h1>สวัสดีครับ, <span class="highlight">{{ authService.currentUser()?.name }}</span></h1>
+      <p>คุณกำลังใช้งานระบบแจ้งเหตุฉุกเฉิน CIS Help ME!</p>
+    </div>
+    <a routerLink="/report" class="btn btn-emergency pulse-emergency">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>แจ้งเหตุฉุกเฉินทันที</span>
+    </a>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-grid">
+    <div class="stat-card glass-card">
+      <div class="stat-icon pending-icon">⏳</div>
+      <div class="stat-info">
+        <h3>{{ getStatCount('Pending') }}</h3>
+        <p>รอรับเรื่อง</p>
+      </div>
+    </div>
+    <div class="stat-card glass-card">
+      <div class="stat-icon progress-icon">⚡</div>
+      <div class="stat-info">
+        <h3>{{ getStatCount('In Progress') }}</h3>
+        <p>กำลังช่วยเหลือ</p>
+      </div>
+    </div>
+    <div class="stat-card glass-card">
+      <div class="stat-icon resolved-icon">✓</div>
+      <div class="stat-info">
+        <h3>{{ getStatCount('Resolved') }}</h3>
+        <p>ช่วยเหลือเสร็จสิ้น</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incidents Section -->
+  <div class="incidents-section">
+    <div class="section-header">
+      <h2>ประวัติการแจ้งเหตุของคุณ</h2>
+    </div>
+
+    <div *ngIf="myIncidents().length === 0" class="empty-state glass-card">
+      <p>คุณยังไม่เคยแจ้งเหตุฉุกเฉินในระบบ</p>
+      <a routerLink="/report" class="btn btn-secondary">เริ่มแจ้งเหตุครั้งแรก</a>
+    </div>
+
+    <div class="incidents-list" *ngIf="myIncidents().length > 0">
+      <div 
+        *ngFor="let incident of myIncidents()" 
+        class="incident-item glass-card"
+        (click)="selectIncident(incident)"
+      >
+        <div class="incident-header">
+          <span class="incident-id">{{ incident.id }}</span>
+          <span class="badge" [ngClass]="{
+            'badge-pending': incident.status === 'Pending',
+            'badge-in-progress': incident.status === 'In Progress',
+            'badge-resolved': incident.status === 'Resolved'
+          }">
+            {{ incident.status === 'Pending' ? 'รอรับเรื่อง' : incident.status === 'In Progress' ? 'กำลังดำเนินการ' : 'เสร็จสิ้น' }}
+          </span>
+        </div>
+
+        <div class="incident-body">
+          <div class="incident-meta">
+            <span class="type-badge">{{ incident.type }}</span>
+            <span class="location-text">📍 {{ incident.location }}</span>
+          </div>
+          <p class="details-preview">{{ incident.details }}</p>
+        </div>
+
+        <div class="incident-footer">
+          <span class="date-text">แจ้งเมื่อ: {{ incident.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          <span class="details-link">ดูรายละเอียดและไทม์ไลน์ &rarr;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal / Sidebar -->
+  <div class="modal-overlay" *ngIf="selectedIncident()" (click)="closeModal()">
+    <div class="modal-content glass-card fade-in" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>รายละเอียดเหตุการณ์ {{ selectedIncident()?.id }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedIncident() as incident">
+        <div class="detail-grid">
+          <div>
+            <p class="label">ประเภทเหตุฉุกเฉิน</p>
+            <p class="value font-bold text-lg color-indigo">{{ incident.type }}</p>
+          </div>
+          <div>
+            <p class="label">สถานะปัจจุบัน</p>
+            <span class="badge mt-1" [ngClass]="{
+              'badge-pending': incident.status === 'Pending',
+              'badge-in-progress': incident.status === 'In Progress',
+              'badge-resolved': incident.status === 'Resolved'
+            }">
+              {{ incident.status === 'Pending' ? 'รอตอบสนอง' : incident.status === 'In Progress' ? 'กำลังดำเนินการ' : 'เสร็จสิ้น' }}
+            </span>
+          </div>
+          <div>
+            <p class="label">สถานที่เกิดเหตุ</p>
+            <p class="value">📍 {{ incident.location }}</p>
+          </div>
+          <div>
+            <p class="label">พิกัดแผนที่ (ละติจูด, ลองจิจูด)</p>
+            <p class="value code-font">{{ incident.coordinates }}</p>
+          </div>
+          <div class="full-width">
+            <p class="label">รายละเอียดเพิ่มเติม</p>
+            <p class="value desc-box">{{ incident.details }}</p>
+          </div>
+          <div class="full-width" *ngIf="incident.imageUrl">
+            <p class="label">ภาพถ่ายแนบ</p>
+            <div class="image-preview-container">
+              <img [src]="incident.imageUrl" alt="Incident Photo" class="incident-img" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Response History Timeline -->
+        <div class="timeline-section">
+          <h4>บันทึกการดำเนินการช่วยเหลือ (Timeline)</h4>
+          <div class="timeline">
+            <div *ngFor="let log of incident.logs" class="timeline-item">
+              <div class="timeline-marker" [ngClass]="{
+                'marker-pending': log.status === 'Pending',
+                'marker-in-progress': log.status === 'In Progress',
+                'marker-resolved': log.status === 'Resolved'
+              }"></div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-status" [ngClass]="{
+                    'status-pending': log.status === 'Pending',
+                    'status-in-progress': log.status === 'In Progress',
+                    'status-resolved': log.status === 'Resolved'
+                  }">
+                    {{ log.status === 'Pending' ? 'แจ้งเหตุ' : log.status === 'In Progress' ? 'กำลังดำเนินการ' : 'เสร็จสิ้น' }}
+                  </span>
+                  <span class="timeline-time">{{ log.timestamp | date:'dd MMM, HH:mm:ss' }}</span>
+                </div>
+                <p class="timeline-note">{{ log.note }}</p>
+                <p class="timeline-officer">บันทึกโดย: {{ log.officerName }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

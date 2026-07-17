@@ -1,0 +1,158 @@
+<div class="container fade-in">
+  <div class="admin-header glass-card">
+    <div>
+      <h1>แผงควบคุมหลักสำหรับผู้ดูแลระบบ (Admin)</h1>
+      <p class="subtitle">ระบบวิเคราะห์ข้อมูล จัดการความปลอดภัย และกำหนดสิทธิ์ผู้ใช้ CIS Help ME!</p>
+    </div>
+  </div>
+
+  <!-- Quick Summary Metric Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card glass-card">
+      <div class="metric-val text-indigo">{{ incidentService.incidents().length }}</div>
+      <div class="metric-label">เหตุฉุกเฉินสะสมทั้งหมด</div>
+    </div>
+    <div class="metric-card glass-card">
+      <div class="metric-val text-amber">{{ countByStatus('Pending') }}</div>
+      <div class="metric-label">เหตุการณ์รอรับเรื่อง</div>
+    </div>
+    <div class="metric-card glass-card">
+      <div class="metric-val text-blue">{{ countByStatus('In Progress') }}</div>
+      <div class="metric-label">กำลังดำเนินการช่วยเหลือ</div>
+    </div>
+    <div class="metric-card glass-card">
+      <div class="metric-val text-emerald">{{ countByStatus('Resolved') }}</div>
+      <div class="metric-label">เสร็จสิ้นภารกิจแล้ว</div>
+    </div>
+  </div>
+
+  <!-- Analytics Charts Section -->
+  <div class="charts-section">
+    <h2>การวิเคราะห์สถิติข้อมูลแจ้งเหตุ</h2>
+    <div class="charts-grid">
+      <!-- Chart 1: Donut for types -->
+      <div class="chart-card glass-card">
+        <h3>สรุปจำนวนเหตุฉุกเฉินตามประเภท</h3>
+        <div class="chart-container" *ngIf="typeChartOptions()">
+          <apx-chart
+            [series]="typeChartOptions().series"
+            [chart]="typeChartOptions().chart"
+            [labels]="typeChartOptions().labels"
+            [colors]="typeChartOptions().colors"
+            [legend]="typeChartOptions().legend"
+            [dataLabels]="typeChartOptions().dataLabels"
+            [responsive]="typeChartOptions().responsive"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <!-- Chart 2: Column chart for status -->
+      <div class="chart-card glass-card">
+        <h3>สถิติจำนวนเหตุการณ์แยกตามสถานะการตอบสนอง</h3>
+        <div class="chart-container" *ngIf="statusChartOptions()">
+          <apx-chart
+            [series]="statusChartOptions().series"
+            [chart]="statusChartOptions().chart"
+            [xaxis]="statusChartOptions().xaxis"
+            [colors]="statusChartOptions().colors"
+            [plotOptions]="statusChartOptions().plotOptions"
+            [dataLabels]="statusChartOptions().dataLabels"
+          ></apx-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Users and System Logs tabs (Admin-only) -->
+  <div class="tab-section glass-card" *ngIf="authService.currentUser()?.role === 'admin'">
+    <div class="tab-headers">
+      <button class="tab-btn" [class.active]="activeTab() === 'users'" (click)="activeTab.set('users')">
+        👥 จัดการสิทธิ์และบัญชีผู้ใช้
+      </button>
+      <button class="tab-btn" [class.active]="activeTab() === 'incidents'" (click)="activeTab.set('incidents')">
+        📋 ประวัติแจ้งเหตุและลบข้อมูล
+      </button>
+    </div>
+
+    <!-- Users Tab Content -->
+    <div *ngIf="activeTab() === 'users'" class="tab-content">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ชื่อ-นามสกุล</th>
+              <th>อีเมลผู้ใช้</th>
+              <th>เบอร์โทรศัพท์</th>
+              <th>รหัสนักศึกษา/บุคลากร</th>
+              <th>สังกัด/สถานที่พัก</th>
+              <th>สิทธิ์ในระบบ (Role)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of authService.getUsers()">
+              <td class="font-bold">{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phone }}</td>
+              <td class="code-font">{{ user.studentId || '-' }}</td>
+              <td>{{ user.residence }}</td>
+              <td>
+                <select 
+                  [ngModel]="user.role" 
+                  (ngModelChange)="onRoleChange(user.id, $event)" 
+                  class="role-select"
+                  [ngClass]="'select-' + user.role"
+                >
+                  <option value="reporter">ผู้แจ้งเหตุ (Reporter)</option>
+                  <option value="officer">เจ้าหน้าที่ (Officer)</option>
+                  <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Incidents Tab Content -->
+    <div *ngIf="activeTab() === 'incidents'" class="tab-content">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>เลขที่เหตุการณ์</th>
+              <th>ผู้แจ้ง</th>
+              <th>ประเภท</th>
+              <th>สถานที่เกิดเหตุ</th>
+              <th>วันเวลาที่แจ้ง</th>
+              <th>สถานะล่าสุด</th>
+              <th>การจัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let incident of incidentService.incidents()">
+              <td class="code-font font-bold">{{ incident.id }}</td>
+              <td>{{ incident.reporterName }}</td>
+              <td><span class="type-tag">{{ incident.type }}</span></td>
+              <td>{{ incident.location }}</td>
+              <td>{{ incident.createdAt | date:'dd MMM yy, HH:mm' }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'badge-pending': incident.status === 'Pending',
+                  'badge-in-progress': incident.status === 'In Progress',
+                  'badge-resolved': incident.status === 'Resolved'
+                }">
+                  {{ incident.status === 'Pending' ? 'รอรับเรื่อง' : incident.status === 'In Progress' ? 'กำลังช่วย' : 'เสร็จสิ้น' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-danger btn-xs" (click)="onDeleteIncident(incident.id)">
+                  ลบข้อมูล
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,216 @@
+<div class="container fade-in">
+  <div class="officer-header glass-card">
+    <div>
+      <h1>แผงปฏิบัติการเจ้าหน้าที่กู้ชีพ-กู้ภัย</h1>
+      <p class="subtitle">รับเรื่องและอัปเดตความช่วยเหลือเหตุฉุกเฉิน มหาวิทยาลัย CIS</p>
+    </div>
+    <div class="status-summary">
+      <div class="sum-item">
+        <span class="sum-dot dot-pending"></span>
+        <span>รอการรับเรื่อง: <strong>{{ countByStatus('Pending') }}</strong></span>
+      </div>
+      <div class="sum-item">
+        <span class="sum-dot dot-progress"></span>
+        <span>กำลังช่วยเหลือ: <strong>{{ countByStatus('In Progress') }}</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Incidents List Sidebar -->
+    <div class="sidebar glass-card">
+      <div class="sidebar-header">
+        <h3>รายการแจ้งเหตุทั้งหมด</h3>
+        <div class="filters">
+          <button 
+            *ngFor="let filter of statusFilters" 
+            class="filter-btn" 
+            [class.active]="selectedFilter() === filter.value"
+            (click)="selectedFilter.set(filter.value)"
+          >
+            {{ filter.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-list">
+        <div *ngIf="filteredIncidents().length === 0" class="empty-list">
+          ไม่มีรายงานที่ตรงกับตัวกรอง
+        </div>
+        
+        <div 
+          *ngFor="let incident of filteredIncidents()" 
+          class="incident-card"
+          [class.active]="selectedIncident()?.id === incident.id"
+          [class.card-pending]="incident.status === 'Pending'"
+          (click)="selectIncident(incident)"
+        >
+          <div class="card-header">
+            <span class="card-id">{{ incident.id }}</span>
+            <span class="card-time">{{ incident.createdAt | date:'HH:mm (dd MMM)' }}</span>
+          </div>
+          <div class="card-type-loc">
+            <span class="card-type">{{ incident.type }}</span>
+            <span class="card-loc">📍 {{ incident.location }}</span>
+          </div>
+          <p class="card-details">{{ incident.details }}</p>
+          
+          <div class="card-footer">
+            <span class="badge" [ngClass]="{
+              'badge-pending': incident.status === 'Pending',
+              'badge-in-progress': incident.status === 'In Progress',
+              'badge-resolved': incident.status === 'Resolved'
+            }">
+              {{ incident.status === 'Pending' ? 'รอรับเรื่อง' : incident.status === 'In Progress' ? 'กำลังช่วย' : 'เสร็จสิ้น' }}
+            </span>
+            <span class="card-reporter">โดย: {{ incident.reporterName }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Incident Actions & Details Panel -->
+    <div class="detail-panel glass-card">
+      <div *ngIf="!selectedIncident()" class="select-hint">
+        <div class="hint-icon">📋</div>
+        <h3>เลือกรายการแจ้งเหตุฉุกเฉินทางซ้ายมือ</h3>
+        <p>เพื่อตรวจสอบข้อมูลการแจ้งเหตุ ทำการบันทึก และรายงานอัปเดตการเข้าช่วยเหลือ</p>
+      </div>
+
+      <div *ngIf="selectedIncident() as incident" class="detail-container">
+        <div class="detail-header-panel">
+          <div>
+            <h2>{{ incident.type }} <span class="id-span">({{ incident.id }})</span></h2>
+            <p class="date-p">แจ้งเหตุเมื่อ: {{ incident.createdAt | date:'dd MMMM yyyy, HH:mm:ss' }}</p>
+          </div>
+          <span class="badge badge-large" [ngClass]="{
+            'badge-pending': incident.status === 'Pending',
+            'badge-in-progress': incident.status === 'In Progress',
+            'badge-resolved': incident.status === 'Resolved'
+          }">
+            {{ incident.status === 'Pending' ? 'รอตอบสนอง' : incident.status === 'In Progress' ? 'กำลังดำเนินการ' : 'เสร็จสิ้น' }}
+          </span>
+        </div>
+
+        <!-- Reporter Details -->
+        <div class="reporter-box">
+          <h4>ข้อมูลผู้แจ้งเหตุ</h4>
+          <div class="reporter-grid">
+            <div><span>ชื่อผู้แจ้ง:</span> <strong>{{ incident.reporterName }}</strong></div>
+            <div><span>เบอร์โทร:</span> <strong><a [href]="'tel:' + incident.reporterPhone" class="phone-link">📞 {{ incident.reporterPhone }}</a></strong></div>
+            <div><span>จุดสังเกต/พิกัดพยาน:</span> {{ incident.location }}</div>
+            <div><span>พิกัด GPS จำลอง:</span> <span class="code-font">{{ incident.coordinates }}</span></div>
+          </div>
+        </div>
+
+        <!-- Rescue Live Map -->
+        <div class="map-box">
+          <h4>แผนที่พิกัดสถานที่เกิดเหตุ</h4>
+          <div id="officer-map" class="officer-live-map"></div>
+        </div>
+
+        <!-- Event Details -->
+        <div class="event-details-box">
+          <h4>รายละเอียดเหตุการณ์</h4>
+          <p class="event-desc">{{ incident.details }}</p>
+          
+          <div class="image-box" *ngIf="incident.imageUrl">
+            <h4>รูปถ่ายแนบ</h4>
+            <div class="img-container">
+              <a [href]="incident.imageUrl" target="_blank">
+                <img [src]="incident.imageUrl" alt="Incident Attachment" class="event-img" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Update Action Box -->
+        <div class="status-action-box">
+          <h4>บันทึกการดำเนินการช่วยเหลือ</h4>
+          <form (ngSubmit)="onUpdateStatus(incident)" class="action-form">
+            <div class="form-group">
+              <label class="form-label">ปรับเปลี่ยนสถานะเหตุการณ์</label>
+              <div class="status-selector-grid">
+                <label class="status-opt" [class.selected]="newStatus === 'Pending'">
+                  <input type="radio" name="newStatus" value="Pending" [(ngModel)]="newStatus" />
+                  ⏳ รอรับเรื่อง
+                </label>
+                <label class="status-opt" [class.selected]="newStatus === 'In Progress'">
+                  <input type="radio" name="newStatus" value="In Progress" [(ngModel)]="newStatus" />
+                  ⚡ กำลังดำเนินการ
+                </label>
+                <label class="status-opt" [class.selected]="newStatus === 'Resolved'">
+                  <input type="radio" name="newStatus" value="Resolved" [(ngModel)]="newStatus" />
+                  ✓ เสร็จสิ้นภารกิจ
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="actionNote">บันทึกข้อความรายละเอียดการเข้าช่วยเหลือ</label>
+              
+              <!-- Quick Choices Grid -->
+              <div class="quick-choices-container">
+                <span class="quick-choice-label">เลือกข้อความด่วน (Quick Choice):</span>
+                <div class="quick-choices-grid">
+                  <button 
+                    type="button" 
+                    *ngFor="let choice of quickNotes" 
+                    class="quick-choice-chip"
+                    (click)="selectQuickNote(choice.text)"
+                  >
+                    <span class="choice-icon">{{ choice.icon }}</span>
+                    <span class="choice-text">{{ choice.text }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <textarea 
+                id="actionNote" 
+                name="actionNote" 
+                [(ngModel)]="actionNote" 
+                class="form-control" 
+                rows="3" 
+                placeholder="ระบุข้อความอัปเดต เช่น กำลังเดินทาง, ดับไฟสำเร็จแล้ว, ส่งตัวผู้ป่วยไปห้องพยาบาลแล้ว" 
+                required
+              ></textarea>
+            </div>
+
+            <div class="action-buttons">
+              <button type="submit" class="btn btn-primary">บันทึกข้อความอัปเดต</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Timeline of Logs -->
+        <div class="logs-box">
+          <h4>ประวัติการดำเนินการ (Logs)</h4>
+          <div class="timeline">
+            <div *ngFor="let log of incident.logs" class="timeline-item">
+              <div class="timeline-marker" [ngClass]="{
+                'marker-pending': log.status === 'Pending',
+                'marker-in-progress': log.status === 'In Progress',
+                'marker-resolved': log.status === 'Resolved'
+              }"></div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-status" [ngClass]="{
+                    'status-pending': log.status === 'Pending',
+                    'status-in-progress': log.status === 'In Progress',
+                    'status-resolved': log.status === 'Resolved'
+                  }">
+                    {{ log.status === 'Pending' ? 'รับเรื่องแจ้งเหตุ' : log.status === 'In Progress' ? 'กำลังดำเนินการ' : 'เสร็จสิ้นภารกิจ' }}
+                  </span>
+                  <span class="timeline-time">{{ log.timestamp | date:'dd MMM yyyy, HH:mm:ss' }}</span>
+                </div>
+                <p class="timeline-note">{{ log.note }}</p>
+                <p class="timeline-officer">บันทึกโดย: {{ log.officerName }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

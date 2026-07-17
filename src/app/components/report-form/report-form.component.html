@@ -1,0 +1,128 @@
+<div class="container fade-in">
+  <div class="back-link-container">
+    <a routerLink="/reporter" class="back-link">
+      &larr; กลับหน้ากระดานหลัก
+    </a>
+  </div>
+
+  <div class="glass-card report-card">
+    <div class="report-header">
+      <div class="emergency-icon pulse-emergency">🚨</div>
+      <div>
+        <h2>แจ้งเหตุฉุกเฉินใหม่</h2>
+        <p>กรุณาระบุข้อมูลตามจริงเพื่อให้เจ้าหน้าที่เข้าช่วยเหลือได้ตรงจุดและรวดเร็ว</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="report-form-el">
+      <div class="form-grid">
+        <!-- Incident Type -->
+        <div class="form-group full-width">
+          <label class="form-label">ประเภทเหตุฉุกเฉิน</label>
+          <div class="type-selector">
+            <button 
+              type="button" 
+              *ngFor="let type of incidentTypes"
+              class="type-btn"
+              [class.active]="selectedType === type.value"
+              (click)="selectedType = type.value"
+            >
+              <span class="type-emoji">{{ type.emoji }}</span>
+              <span class="type-name">{{ type.value }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div class="form-group full-width">
+          <label class="form-label" for="details">รายละเอียดเหตุการณ์</label>
+          <textarea 
+            id="details" 
+            name="details" 
+            [(ngModel)]="details" 
+            class="form-control" 
+            rows="4" 
+            placeholder="มีควันปะทุ, ทะเลาะวิวาท, มีคนลื่นล้มหัวกระแทกพื้นหมดสติ ฯลฯ"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Location Text -->
+        <div class="form-group full-width">
+          <label class="form-label" for="location">สถานที่เกิดเหตุ (จุดสังเกต/อาคาร/ชั้น)</label>
+          <input 
+            type="text" 
+            id="location" 
+            name="location" 
+            [(ngModel)]="location" 
+            class="form-control" 
+            placeholder="หน้าห้องน้ำหญิง ตึกเรียนรวม SC3 ชั้น 2" 
+            required
+          />
+        </div>
+
+        <!-- Map Coordinate Selection -->
+        <div class="form-group full-width">
+          <div class="map-label-header">
+            <label class="form-label">พิกัดแผนที่เกิดเหตุ (ลากหรือคลิกเพื่อขยับหมุด)</label>
+            <button 
+              type="button" 
+              class="btn-detect-loc" 
+              [disabled]="isDetectingLocation()" 
+              (click)="detectCurrentLocation()"
+            >
+              <span class="detect-spinner" *ngIf="isDetectingLocation()"></span>
+              {{ isDetectingLocation() ? 'กำลังค้นหา...' : '🎯 จับพิกัดปัจจุบัน' }}
+            </button>
+          </div>
+          <div id="map-container" class="live-map"></div>
+          <div class="coords-display">
+            <span>พิกัด GPS จริง: </span>
+            <strong class="code-font text-indigo">{{ coordinates || 'ยังไม่ได้ระบุ' }}</strong>
+          </div>
+        </div>
+
+        <!-- File Upload / Base64 converter -->
+        <div class="form-group full-width">
+          <label class="form-label">แนบรูปภาพถ่ายสถานที่เกิดเหตุ (ถ้ามี)</label>
+          <div class="file-uploader">
+            <input 
+              type="file" 
+              accept="image/*" 
+              (change)="onFileChange($event)" 
+              class="file-input" 
+              id="file-upload"
+            />
+            <label for="file-upload" class="file-upload-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span>เลือกไฟล์รูปภาพเพื่ออัปโหลด</span>
+            </label>
+            
+            <div class="preview-container" *ngIf="imagePreview">
+              <img [src]="imagePreview" alt="Preview Image" class="image-preview" />
+              <button type="button" class="remove-img-btn" (click)="removeImage()">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="error-box" *ngIf="errorMessage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" routerLink="/reporter" class="btn btn-secondary">ยกเลิก</button>
+        <button type="submit" class="btn btn-emergency">
+          <span>ส่งข้อมูลแจ้งเหตุฉุกเฉิน</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
